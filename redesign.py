@@ -36,7 +36,7 @@ def prepare_watermark():
             r, g, b, a = px[x, y]
             brightness = (r + g + b) / 3
             # Remove the dark background; keep the actual logo and banner faintly visible.
-            alpha = int(max(0, min(48, (brightness - 28) * 0.20)))
+            alpha = int(max(0, min(105, (brightness - 20) * 0.42)))
             px[x, y] = (r, g, b, alpha)
     im.thumbnail((1200, 720))
     im.save(WATERMARK)
