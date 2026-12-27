@@ -127,3 +127,14 @@ def main():
         if pno < len(source):
             story.append(Spacer(1, 5*mm))
 
+
+    doc = SimpleDocTemplate(str(OUTPUT), pagesize=A4,
+        leftMargin=19*mm, rightMargin=19*mm, topMargin=37*mm, bottomMargin=27*mm,
+        title="Anas Mohamed Farouk - English Answer Key",
+        author="Anas Mohamed Farouk")
+    doc.build(story, onFirstPage=page_decoration, onLaterPages=page_decoration)
+    check = fitz.open(OUTPUT)
+    print(f"Created {OUTPUT} ({len(check)} pages, {OUTPUT.stat().st_size} bytes)")
+
+if __name__ == "__main__":
+    main()
