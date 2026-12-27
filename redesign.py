@@ -85,14 +85,15 @@ def main():
     prepare_watermark()
 
     styles = {
-        "body": ParagraphStyle("Body", fontName="Helvetica", fontSize=8.8, leading=12.2,
-                               textColor=INK, spaceAfter=4.5, leftIndent=2*mm),
-        "heading": ParagraphStyle("Heading", fontName="Helvetica-Bold", fontSize=10.5,
-                                  leading=14, textColor=NAVY, backColor=PALE,
-                                  borderColor=BLUE, borderWidth=0.5, borderPadding=5,
-                                  spaceBefore=7, spaceAfter=5, keepWithNext=True),
-        "sub": ParagraphStyle("Sub", fontName="Helvetica-Bold", fontSize=9.2,
-                              leading=12, textColor=ORANGE, spaceBefore=5, spaceAfter=3,
+        "body": ParagraphStyle("Body", fontName="Helvetica", fontSize=11.2, leading=16.2,
+                               textColor=INK, spaceAfter=5.5, leftIndent=2*mm,
+                               wordWrap="LTR", splitLongWords=1),
+        "heading": ParagraphStyle("Heading", fontName="Helvetica-Bold", fontSize=13,
+                                  leading=17, textColor=NAVY, backColor=PALE,
+                                  borderColor=BLUE, borderWidth=0.7, borderPadding=6,
+                                  spaceBefore=10, spaceAfter=7, keepWithNext=True),
+        "sub": ParagraphStyle("Sub", fontName="Helvetica-Bold", fontSize=11.5,
+                              leading=15.5, textColor=ORANGE, spaceBefore=8, spaceAfter=5,
                               keepWithNext=True),
     }
 
@@ -102,39 +103,27 @@ def main():
         blocks = sorted((b for b in page.get_text("dict")["blocks"] if b.get("type") == 0),
                         key=lambda b: (b["bbox"][1], b["bbox"][0]))
         for block in blocks:
-            lines = []
+            # Keep the original line breaks. Combining every line in a block
+            # into one paragraph was making unrelated text run together.
             for line in block.get("lines", []):
-                line_text = "".join(span.get("text", "") for span in line.get("spans", []))
-                if line_text.strip():
-                    lines.append(line_text.strip())
-            text = " ".join(lines)
-            text = re.sub(r"\s+", " ", text).strip()
-            if is_noise(text):
-                continue
-            safe = escape(text).replace("  ", " &nbsp;")
-            upper = text.upper()
-            if (upper.startswith("UNIT ") or upper.startswith("Q") and "·" in text
-                or upper.startswith("WRITING") or upper.startswith("READING")
-                or upper.startswith("VOCABULARY") or upper.startswith("REWRITE")
-                or upper.startswith("CORRECT THE") or upper.startswith("COMPLETE THE")
-                or upper.startswith("THE SCHOOL GARDEN") or upper.startswith("AL-AZHAR")
-                or upper.startswith("HIGH ACHIEVERS")):
-                style = styles["heading"]
-            elif len(text) < 65 and (text.isupper() or text.endswith("(1–") or "QUESTION BANK" in upper):
-                style = styles["sub"]
-            else:
-                style = styles["body"]
-            story.append(Paragraph(safe, style))
+                text = "".join(span.get("text", "") for span in line.get("spans", []))
+                text = re.sub(r"\\s+", " ", text).strip()
+                if is_noise(text):
+                    continue
+                safe = escape(text)
+                upper = text.upper()
+                if (upper.startswith("UNIT ") or upper.startswith("Q") and "·" in text
+                    or upper.startswith("WRITING") or upper.startswith("READING")
+                    or upper.startswith("VOCABULARY") or upper.startswith("REWRITE")
+                    or upper.startswith("CORRECT THE") or upper.startswith("COMPLETE THE")
+                    or upper.startswith("THE SCHOOL GARDEN") or upper.startswith("AL-AZHAR")
+                    or upper.startswith("HIGH ACHIEVERS")):
+                    style = styles["heading"]
+                elif len(text) < 75 and (text.isupper() or "QUESTION BANK" in upper):
+                    style = styles["sub"]
+                else:
+                    style = styles["body"]
+                story.append(Paragraph(safe, style))
         if pno < len(source):
-            story.append(Spacer(1, 3*mm))
+            story.append(Spacer(1, 5*mm))
 
-    doc = SimpleDocTemplate(str(OUTPUT), pagesize=A4,
-        leftMargin=19*mm, rightMargin=19*mm, topMargin=37*mm, bottomMargin=27*mm,
-        title="Anas Mohamed Farouk - English Answer Key",
-        author="Anas Mohamed Farouk")
-    doc.build(story, onFirstPage=page_decoration, onLaterPages=page_decoration)
-    check = fitz.open(OUTPUT)
-    print(f"Created {OUTPUT} ({len(check)} pages, {OUTPUT.stat().st_size} bytes)")
-
-if __name__ == "__main__":
-    main()
