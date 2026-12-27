@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "source/**"
-      - "assets/**"
+      - "document(4).pdf"
+      - "file_00000000520082108e8a9ada2ea8b36e.png"
       - "redesign.py"
       - ".github/workflows/redesign-pdf.yml"
 
