@@ -16,8 +16,8 @@ from reportlab.lib.utils import ImageReader
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent
-SOURCE = ROOT / "source" / "answer-key.pdf"
-LOGO = ROOT / "assets" / "anas-logo.png"
+SOURCE = ROOT / "document(4).pdf"
+LOGO = ROOT / "file_00000000520082108e8a9ada2ea8b36e.png"
 OUTPUT = ROOT / "output" / "Anas_Mohamed_Farouk_Answer_Key.pdf"
 WATERMARK = ROOT / "output" / "anas-watermark.png"
 
@@ -78,9 +78,9 @@ def is_noise(text):
 
 def main():
     if not SOURCE.exists():
-        raise SystemExit("Missing source/answer-key.pdf")
+        raise SystemExit("Missing document(4).pdf in repository root")
     if not LOGO.exists():
-        raise SystemExit("Missing assets/anas-logo.png")
+        raise SystemExit("Missing file_00000000520082108e8a9ada2ea8b36e.png in repository root")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     prepare_watermark()
 
